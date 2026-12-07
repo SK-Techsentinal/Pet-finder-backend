@@ -86,52 +86,13 @@ router.post("/extend", async (req, res) => {
   }
 });
 
-// ── POST /api/trial/convert ───────────────────────────────────
-/**
- * Simulates plan upgrade (in prod, called from Stripe webhook instead).
- * Transitions user from trial → paid plan.
- */
-router.post("/convert", async (req, res) => {
-  try {
-    const { plan, stripeCustomerId, stripeSubscriptionId, subscriptionEndsAt } = req.body;
-
-    const validPlans = ["basic", "pro", "enterprise"];
-    if (!validPlans.includes(plan)) {
-      return res.status(400).json({
-        success: false,
-        message: `Invalid plan. Must be one of: ${validPlans.join(", ")}.`,
-      });
-    }
-
-    const user = await User.findById(req.user.sub).select("+stripeCustomerId +stripeSubscriptionId");
-    if (!user) return res.status(404).json({ success: false, message: "User not found." });
-
-    await user.activateSubscription({
-      plan,
-      stripeCustomerId,
-      stripeSubscriptionId,
-      subscriptionEndsAt: subscriptionEndsAt ? new Date(subscriptionEndsAt) : null,
-    });
-
-    // Send welcome-to-paid email
-    sendEmail({
-      to: user.email,
-      subject: "Welcome to Pet Finder " + capitalize(plan) + "!",
-      template: "subscriptionConfirmed",
-      data: { name: user.name, plan },
-    }).catch(console.error);
-
-    res.json({
-      success: true,
-      message: `Account upgraded to ${plan}.`,
-      plan: user.plan,
-      subscribedAt: user.subscribedAt,
-    });
-  } catch (err) {
-    console.error("Convert trial error:", err);
-    res.status(500).json({ success: false, message: "Could not convert trial." });
-  }
-});
+// ── Plan upgrades (PF-1) ──────────────────────────────────────
+// The old POST /api/trial/convert endpoint was REMOVED. It trusted a plan
+// name from the request body and activated a paid subscription with no
+// payment, so any authenticated user could upgrade themselves for free.
+// Paid plans are now activated only by the verified Stripe webhook
+// (routes/stripe.js), which calls user.activateSubscription() server-side
+// after Stripe confirms payment.
 
 // ── POST /api/trial/cancel ────────────────────────────────────
 /**
