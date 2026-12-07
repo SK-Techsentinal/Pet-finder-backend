@@ -367,6 +367,13 @@ input,textarea,select{font-family:var(--font-b);outline:none;border:none;backgro
 <div id="toast"></div>
 
 <script>
+// Escape any value before it goes into innerHTML, so user-supplied fields
+// (names, emails, feedback text, pet details) can't inject markup/script (PF-2).
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
 const API = '';
 let _adminToken = sessionStorage.getItem('pawfind_admin_token');
 let _allFeedback = [];
@@ -502,10 +509,10 @@ function renderFeedback(list) {
       <div class="fb-head" onclick="toggleFeedback('${f._id}')">
         <div class="fb-avatar">${initial}</div>
         <div class="fb-meta">
-          <div class="fb-user">${f.user?.name || 'Unknown'}</div>
-          <div class="fb-email">${f.user?.email || ''}</div>
-          <div class="fb-subject">${f.subject}</div>
-          <div class="fb-preview">${f.message}</div>
+          <div class="fb-user">${esc(f.user?.name || 'Unknown')}</div>
+          <div class="fb-email">${esc(f.user?.email || '')}</div>
+          <div class="fb-subject">${esc(f.subject)}</div>
+          <div class="fb-preview">${esc(f.message)}</div>
         </div>
         <div class="fb-right">
           <div class="fb-date">${fmtDate(f.createdAt)}</div>
@@ -579,10 +586,10 @@ async function loadUsers() {
     el.innerHTML = users.map(u => `
       <div class="user-row">
         <div>
-          <div class="user-name">${u.name}</div>
+          <div class="user-name">${esc(u.name)}</div>
         </div>
-        <div class="user-email">${u.email}</div>
-        <span class="badge badge-${u.plan}">${u.plan}</span>
+        <div class="user-email">${esc(u.email)}</div>
+        <span class="badge badge-${esc(u.plan)}">${esc(u.plan)}</span>
         <div class="user-login">${u.lastLoginAt ? fmtDate(u.lastLoginAt) : 'Never'}</div>
         <div style="font-size:12px;color:var(--txt3)">${u.loginCount || 0}x</div>
       </div>`).join('');
@@ -605,15 +612,15 @@ async function loadPets() {
     el.innerHTML = pets.map(p => `
       <div class="pet-row">
         <div>${p.photos && p.photos[0]
-          ? `<img class="pet-photo" src="${p.photos[0]}" alt="${p.name}" onerror="this.style.display='none'">`
+          ? `<img class="pet-photo" src="${encodeURI(p.photos[0])}" alt="${esc(p.name)}" onerror="this.style.display='none'">`
           : `<div class="pet-photo-placeholder">🐾</div>`}
         </div>
         <div>
-          <div style="font-weight:600;font-size:13px">${p.name}</div>
-          <div style="font-size:11px;color:var(--txt3)">${p.species}${p.breed ? ' · '+p.breed : ''}</div>
+          <div style="font-weight:600;font-size:13px">${esc(p.name)}</div>
+          <div style="font-size:11px;color:var(--txt3)">${esc(p.species)}${p.breed ? ' · '+esc(p.breed) : ''}</div>
         </div>
         <span class="badge" style="color:var(--${statusColor[p.status]||'txt2'})">${p.status}</span>
-        <div style="font-size:11px;color:var(--txt3)">${p.reportedBy?.name || 'Unknown'}</div>
+        <div style="font-size:11px;color:var(--txt3)">${esc(p.reportedBy?.name || 'Unknown')}</div>
         <div style="font-size:11px;color:var(--txt3)">${fmtDate(p.createdAt)}</div>
       </div>`).join('');
   } catch(e) {

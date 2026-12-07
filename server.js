@@ -27,6 +27,10 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc:    ["'self'"],
+      // TODO (PF-2 follow-up): move inline handlers/scripts in public/*.html to
+      // external files, then drop 'unsafe-inline'/'unsafe-eval' here. Left in
+      // place for now so the existing dashboard keeps working; the stored-XSS
+      // hole it enabled is closed by escaping all rendered fields (see admin.html).
       scriptSrc:     ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://unpkg.com", "https://cdn.jsdelivr.net"],
       scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc:      ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://unpkg.com"],

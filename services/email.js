@@ -54,7 +54,21 @@ async function sendAlertEmail(toEmail, petName, publicUrl) {
 /**
  * Generate HTML email content based on template type.
  */
+// HTML-escape every string value before it's interpolated into a template, so
+// user-supplied data (names, pet names, etc.) can't inject markup (PF-10).
+// Non-string values (numbers like daysRemaining) are left untouched.
+function escEmail(v) {
+  return String(v).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
 function generateEmailHtml(template, data) {
+  data = Object.fromEntries(
+    Object.entries(data || {}).map(([k, v]) =>
+      [k, typeof v === 'string' ? escEmail(v) : v]
+    )
+  );
   const templates = {
     verifyEmail: `
       <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:32px">

@@ -7,12 +7,26 @@ const { sendEmail } = require('../services/email');
 
 const router = express.Router();
 
+// Fail fast if the signing secret or admin password is missing, rather than
+// signing tokens with the literal "undefined_ADMIN" (PF-6).
+const ADMIN_SIGNING_KEY = process.env.JWT_SECRET
+  ? process.env.JWT_SECRET + '_ADMIN'
+  : null;
+
+// Strict limiter on the admin login: 5 attempts per 15 min per IP (PF-6).
+const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: { success: false, message: 'Too many login attempts. Try again later.' },
+});
+
 // ── Admin Auth Middleware ─────────────────────────────────────
 function adminAuth(req, res, next) {
   try {
+    if (!ADMIN_SIGNING_KEY) throw new Error('Admin auth not configured');
     const token = req.headers['x-admin-token'];
     if (!token) return res.status(401).json({ success: false, message: 'Admin token required' });
-    const decoded = jwt.verify(token, process.env.JWT_SECRET + '_ADMIN');
+    const decoded = jwt.verify(token, ADMIN_SIGNING_KEY);
     if (decoded.role !== 'admin') throw new Error('Not admin');
     next();
   } catch {
@@ -21,12 +35,15 @@ function adminAuth(req, res, next) {
 }
 
 // ── POST /api/admin/login ─────────────────────────────────────
-router.post('/login', (req, res) => {
+router.post('/login', adminLoginLimiter, (req, res) => {
   const { password } = req.body;
+  if (!ADMIN_SIGNING_KEY || !process.env.ADMIN_PASSWORD) {
+    return res.status(503).json({ success: false, message: 'Admin login is not configured on the server.' });
+  }
   if (!password || password !== process.env.ADMIN_PASSWORD) {
     return res.status(401).json({ success: false, message: 'Incorrect admin password' });
   }
-  const token = jwt.sign({ role: 'admin' }, process.env.JWT_SECRET + '_ADMIN', { expiresIn: '12h' });
+  const token = jwt.sign({ role: 'admin' }, ADMIN_SIGNING_KEY, { expiresIn: '12h' });
   res.json({ success: true, token });
 });
 
