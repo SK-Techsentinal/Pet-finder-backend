@@ -1,5 +1,6 @@
 const express  = require('express');
 const jwt      = require('jsonwebtoken');
+const rateLimit = require('express-rate-limit');
 const Feedback = require('../models/Feedback');
 const User     = require('../models/User');
 const Pet      = require('../models/Pet');

@@ -320,8 +320,11 @@ router.post('/:id/alert-neighbors', alertLimiter, async (req, res) => {
     // never taken from the request body, so they can't be used to inject
     // arbitrary content or links into the alert email (PF-4, PF-10).
     const petName = pet.name;
-    const baseUrl = process.env.PUBLIC_BASE_URL || '';
-    const publicUrl = `${baseUrl}/pet/${pet._id}`;
+    // RENDER_EXTERNAL_URL is set automatically by Render, so links are
+    // absolute even when PUBLIC_BASE_URL is not configured.
+    const baseUrl = (process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+    // The public pet page is mounted at /public/pet/:id (see server.js).
+    const publicUrl = `${baseUrl}/public/pet/${pet._id}`;
 
     const nearbyUsers = await User.find({
       _id: { $ne: req.user.sub },

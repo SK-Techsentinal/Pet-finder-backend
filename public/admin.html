@@ -522,15 +522,15 @@ function renderFeedback(list) {
         </div>
       </div>
       <div class="fb-body" id="fbb-${f._id}">
-        <div class="fb-message">${f.message}</div>
+        <div class="fb-message">${esc(f.message)}</div>
         ${hasReply ? `
           <div class="fb-existing-reply">
             <strong>✅ Your reply sent ${fmtDate(f.adminRepliedAt)}</strong>
-            ${f.adminReply}
+            ${esc(f.adminReply)}
           </div>
         ` : ''}
         <textarea class="fb-reply-box" id="reply-${f._id}"
-          placeholder="Type your reply here — it will be emailed directly to ${f.user?.name || 'the user'}...">${hasReply ? f.adminReply : ''}</textarea>
+          placeholder="Type your reply here — it will be emailed directly to ${f.user?.name || 'the user'}...">${hasReply ? esc(f.adminReply) : ''}</textarea>
         <div class="fb-actions">
           <button class="btn btn-gold btn-sm" onclick="sendReply('${f._id}','${f.user?.email}')">
             📧 Send Reply Email
