@@ -129,7 +129,7 @@ router.patch('/feedback/:id/status', adminAuth, async (req, res) => {
     if (!allowed.includes(status)) {
       return res.status(400).json({ success: false, message: 'Invalid status' });
     }
-    const feedback = await Feedback.findByIdAndUpdate(req.params.id, { status }, { new: true });
+    const feedback = await Feedback.findByIdAndUpdate(req.params.id, { status }, { returnDocument: 'after' });
     if (!feedback) return res.status(404).json({ success: false, message: 'Feedback not found' });
     res.json({ success: true, feedback });
   } catch (err) {

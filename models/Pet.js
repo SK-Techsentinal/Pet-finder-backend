@@ -88,9 +88,9 @@ petSchema.index({ priority: 1, isSecretGroup: 1 });
 petSchema.index({ status: 1 });
 
 // ── Auto-update timestamp ──────────────────────────────────────
-petSchema.pre('save', function (next) {
+// Mongoose 9 no longer passes next() to pre hooks.
+petSchema.pre('save', function () {
   this.updatedAt = Date.now();
-  next();
 });
 
 module.exports = mongoose.model('Pet', petSchema);

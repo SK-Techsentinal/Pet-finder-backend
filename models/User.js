@@ -131,16 +131,12 @@ userSchema.virtual('canAccessSecretGroup').get(function () {
 
 // ── Password hashing ───────────────────────────────────────────
 
-userSchema.pre('save', async function (next) {
+// Mongoose 9 no longer passes next() to pre hooks; a thrown error aborts the save.
+userSchema.pre('save', async function () {
   this.updatedAt = Date.now();
-  if (!this.isModified('password')) return next();
-  try {
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (err) {
-    next(err);
-  }
+  if (!this.isModified('password')) return;
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
 });
 
 // ── Instance Methods ───────────────────────────────────────────

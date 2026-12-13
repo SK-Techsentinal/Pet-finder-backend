@@ -1,7 +1,7 @@
 {
   "name": "pet-finder-backend",
   "version": "1.0.0",
-  "description": "Pet Finder API — Backend tracking system",
+  "description": "Pet Finder API \u2014 Backend tracking system",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -16,14 +16,19 @@
     "express-rate-limit": "^7.3.1",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.4.1",
+    "mongoose": "^9.13.4",
     "multer": "^1.4.5-lts.1",
-    "node-cron": "^3.0.3",
-    "resend": "^3.2.0",
+    "node-cron": "^4.6.0",
+    "resend": "^6.44.0",
     "stripe": "^15.5.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.3"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "overrides": {
+    "qs": "^6.17.2"
   }
 }
-

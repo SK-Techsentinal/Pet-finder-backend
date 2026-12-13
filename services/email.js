@@ -25,12 +25,14 @@ async function sendEmail({ to, subject, template, data }) {
   }
 
   try {
-    await resendClient.emails.send({
+    // Resend returns { data, error } instead of throwing on API errors.
+    const { error } = await resendClient.emails.send({
       from,
       to,
       subject,
       html: generateEmailHtml(template, data),
     });
+    if (error) throw new Error(`Resend error: ${error.message || error.name}`);
     console.log('[EMAIL] Sent successfully to:', to);
   } catch (err) {
     console.error('[EMAIL] Failed to send:', err);

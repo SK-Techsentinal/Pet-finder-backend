@@ -48,9 +48,9 @@ const feedbackSchema = new mongoose.Schema({
   },
 });
 
-feedbackSchema.pre('save', function(next) {
+// Mongoose 9 no longer passes next() to pre hooks.
+feedbackSchema.pre('save', function () {
   this.updatedAt = Date.now();
-  next();
 });
 
 module.exports = mongoose.model('Feedback', feedbackSchema);
